@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Alert,
   Badge,
@@ -15,27 +15,53 @@ import { NotificationCard } from "../components/NotificationCard";
 import { NotificationFilter } from "../components/NotificationFilter";
 import { useNotifications } from "../hooks/useNotifications";
 
+const PAGE_SIZE = 10;
+
 export function NotificationsPage() {
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState("All");
   const [page, setPage] = useState(1);
 
-  const { notifications, totalPages, loading, error } = useNotifications();
+  const { notifications, loading, error } = useNotifications();
 
-  const unreadCount = 2;
+  const unreadCount = notifications.length;
 
   const handleFilterChange = (newFilter) => {
+    if (!newFilter) return;
+
+    setFilter(newFilter);
+    setPage(1);
   };
 
   const handlePageChange = (_, newPage) => {
-
+    setPage(newPage);
   };
-  // console.log(notifications)
+
+  const filteredNotifications = useMemo(() => {
+    if (filter === "All") {
+      return notifications;
+    }
+
+    return notifications.filter(
+      (notification) => notification.Type === filter
+    );
+  }, [notifications, filter]);
+
+  const totalPages = Math.ceil(
+    filteredNotifications.length / PAGE_SIZE
+  );
+
+  const paginatedNotifications = filteredNotifications.slice(
+    (page - 1) * PAGE_SIZE,
+    page * PAGE_SIZE
+  );
+
   return (
     <Box sx={{ maxWidth: 720, mx: "auto", px: 2, py: 4 }}>
       <Stack direction="row" alignItems="center" spacing={1.5} mb={3}>
         <Badge badgeContent={unreadCount} color="primary" max={99}>
           <NotificationsIcon sx={{ fontSize: 28 }} />
         </Badge>
+
         <Typography variant="h5" fontWeight={700}>
           Notifications
         </Typography>
@@ -43,8 +69,11 @@ export function NotificationsPage() {
 
       <Divider sx={{ mb: 3 }} />
 
-      <Box sx={{ marginBottom: 3 }}>
-        <NotificationFilter value={filter} onChange={handleFilterChange} />
+      <Box sx={{ mb: 3 }}>
+        <NotificationFilter
+          value={filter}
+          onChange={handleFilterChange}
+        />
       </Box>
 
       {loading && (
@@ -59,15 +88,15 @@ export function NotificationsPage() {
         </Alert>
       )}
 
-      {!loading && !error && notifications.length === 0 && (
+      {!loading && !error && filteredNotifications.length === 0 && (
         <Alert severity="info">
           No notifications found.
         </Alert>
       )}
 
-      {!loading && !error && notifications.length > 0 && (
+      {!loading && !error && filteredNotifications.length > 0 && (
         <Stack spacing={2}>
-          {notifications.map((item) => (
+          {paginatedNotifications.map((item) => (
             <NotificationCard
               key={item.ID}
               notify={item}
@@ -76,7 +105,7 @@ export function NotificationsPage() {
         </Stack>
       )}
 
-      {!loading && (
+      {!loading && totalPages > 1 && (
         <Box display="flex" justifyContent="center" mt={4}>
           <Pagination
             count={totalPages}
@@ -88,6 +117,5 @@ export function NotificationsPage() {
         </Box>
       )}
     </Box>
-
   );
 }
