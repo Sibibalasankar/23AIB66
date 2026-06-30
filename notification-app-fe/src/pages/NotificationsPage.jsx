@@ -25,9 +25,9 @@ export function NotificationsPage() {
 
   const handleFilterChange = (newFilter) => {
   };
-  
+
   const handlePageChange = (_, newPage) => {
-    
+
   };
   // console.log(notifications)
   return (
@@ -54,24 +54,27 @@ export function NotificationsPage() {
       )}
 
       {!loading && error && (
-        <Alert severity="error" className="mb-4">Failed to load notifications: {error.message}</Alert>
+        <Alert severity="error" sx={{ mb: 2 }}>
+          Failed to load notifications: {error.message}
+        </Alert>
       )}
 
-      {loading && !error && notifications.length == "0" && (
-        <Alert severity="info">Something message</Alert>
+      {!loading && !error && notifications.length === 0 && (
+        <Alert severity="info">
+          No notifications found.
+        </Alert>
       )}
 
-      {notifications.length > 0 && (
-        <Stack spacing={1.5}>
-          {notifications.map((items) => (
-            <>
-            <NotificationCard key={items.ID} notify={items}/>
-            </>
+      {!loading && !error && notifications.length > 0 && (
+        <Stack spacing={2}>
+          {notifications.map((item) => (
+            <NotificationCard
+              key={item.ID}
+              notify={item}
+            />
           ))}
         </Stack>
       )}
-
-      
 
       {!loading && (
         <Box display="flex" justifyContent="center" mt={4}>
@@ -85,6 +88,6 @@ export function NotificationsPage() {
         </Box>
       )}
     </Box>
-    
+
   );
 }
